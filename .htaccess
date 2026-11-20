@@ -9,6 +9,12 @@
   RewriteCond %{HTTPS} off [OR]
   RewriteCond %{HTTP_HOST} ^www\. [NC]
   RewriteRule ^ https://autocar-service.it%{REQUEST_URI} [R=301,L]
+
+  # /index.html e' la stessa pagina della home: la mandiamo su "/" cosi' Google vede un solo indirizzo (20/11/2026).
+  # THE_REQUEST guarda l'indirizzo chiesto dal browser, quindi la richiesta interna di "/" (DirectoryIndex) non rimbalza.
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|[a-z0-9.-]+\.test)(:[0-9]+)?$ [NC]
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ https://autocar-service.it/ [R=301,L]
 </IfModule>
 
 # --- pagina 404 con la grafica del sito ---
