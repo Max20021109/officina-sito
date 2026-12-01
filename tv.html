@@ -15,7 +15,7 @@
 <style>
 @font-face{font-family:"Inter Tight";src:url(assets/vendor/fonts/inter-tight/inter-tight-latin-wght-normal.woff2) format("woff2-variations"),url(assets/vendor/fonts/inter-tight/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JBM";src:url(assets/vendor/fonts/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-:root{--rosso:#e3342a;--nero:#07080a}
+:root{--rosso:#e3342a;--nero:#07080a;--verde:#2ecc71}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
 /* palco 1920x1080 scalato per stare in qualsiasi schermo (alcune TV dichiarano 1280x720) */
@@ -30,11 +30,11 @@ video.on{opacity:1}
 .eyebrow{display:flex;align-items:center;gap:22px;font-family:"JBM",ui-monospace,monospace;font-size:28px;letter-spacing:.24em;text-transform:uppercase;color:#ff5a50}
 .eyebrow::before{content:"";width:48px;height:4px;background:var(--rosso)}
 .ora{font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:.9}
-.ora .sec{color:var(--rosso)}
+.ora .sec{color:var(--verde)}
 .data{font-size:44px;color:#cfd0d4;text-transform:capitalize}
 .stato{display:inline-flex;align-items:center;gap:16px;padding:16px 30px;border-radius:999px;font-size:34px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .stato i{width:16px;height:16px;border-radius:50%;background:#7a7b80}
-.stato.aperto i{background:#2ecc71;box-shadow:0 0 18px #2ecc71}
+.stato.aperto i{background:var(--verde);box-shadow:0 0 18px var(--verde)}
 .stato.chiuso i{background:var(--rosso)}
 .barra{position:absolute;left:110px;right:110px;bottom:95px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
 .barra b{display:block;height:100%;width:0;background:var(--rosso)}
@@ -46,6 +46,8 @@ video.on{opacity:1}
 #p-ora .centro{position:absolute;left:0;right:0;top:430px;text-align:center}
 #p-ora .ora{font-size:300px}
 #p-ora .data{margin-top:26px}
+.meteo:not(:empty)::before{content:"\00B7";color:var(--rosso);margin:0 .45em}
+.fonte{position:absolute;right:48px;bottom:40px;font-size:16px;color:rgba(255,255,255,.35);letter-spacing:.04em}
 #p-ora .stato{margin-top:34px}
 /* pause ORARI e QR: logo + ora a sinistra, contenuto a destra */
 .sx{position:absolute;left:110px;top:110px;width:720px}
@@ -109,6 +111,33 @@ video.on{opacity:1}
 .qrbox{width:560px;height:560px;padding:34px;border-radius:40px;background:#fff;box-shadow:0 40px 90px -30px rgba(227,52,42,.45)}
 .qrbox img{width:100%;height:100%;image-rendering:pixelated;display:block}
 .qrdx .st{color:#f5b400;font-size:46px;letter-spacing:10px;margin-top:26px}
+/* pausa AUTO: puzzle di foto che si riempie a tessere, poi il logo */
+#p-auto{background:#07080a}
+.mosaico{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr);gap:8px;perspective:1800px}
+.tes{position:relative;overflow:hidden;background:#0d0e11;opacity:0;transform:rotateY(-80deg) scale(.86);transform-origin:0 50%}
+.tes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14)}
+.tes::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,8,10,.85) 0%,rgba(7,8,10,0) 36%)}
+.tes:nth-child(-n+6)::after{background:linear-gradient(180deg,rgba(7,8,10,.85) 0%,rgba(7,8,10,0) 36%)}
+.tes span{position:absolute;left:22px;bottom:26px;z-index:1;display:flex;align-items:center;gap:12px;font-family:"JBM",ui-monospace,monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#f4f4f2;white-space:nowrap;opacity:0}
+.tes:nth-child(-n+6) span{top:26px;bottom:auto}
+.tes span::before{content:"";width:22px;height:3px;background:var(--rosso)}
+.tes:nth-child(1){--d:0.4s}.tes:nth-child(9){--d:0.7s}.tes:nth-child(4){--d:1.0s}.tes:nth-child(12){--d:1.3s}.tes:nth-child(7){--d:1.6s}.tes:nth-child(2){--d:1.9s}.tes:nth-child(10){--d:2.2s}.tes:nth-child(5){--d:2.5s}.tes:nth-child(8){--d:2.8s}.tes:nth-child(3){--d:3.1s}.tes:nth-child(11){--d:3.4s}.tes:nth-child(6){--d:3.7s}
+#p-auto.on .tes{animation:tesEntra 1.1s cubic-bezier(.2,.8,.2,1) var(--d) forwards}
+#p-auto.on .tes img{animation:tesZoom 30s linear var(--d) forwards}
+#p-auto.on .tes span{animation:tesTesto .6s ease-out calc(var(--d) + .7s) forwards}
+@keyframes tesEntra{0%{opacity:0;transform:rotateY(-80deg) scale(.86)}35%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes tesZoom{to{transform:scale(1)}}
+@keyframes tesTesto{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.luce{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%)}
+#p-auto.on .luce{animation:luce 1.6s ease-in-out 5.6s forwards}
+@keyframes luce{to{transform:translateX(100%)}}
+.firmaauto{position:absolute;left:50%;top:50%;width:760px;padding:46px 60px 50px;transform:translate(-50%,-44%);opacity:0;text-align:center;background:rgba(7,8,10,.86);border:1px solid rgba(255,255,255,.1);border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.firmaauto img{width:420px;height:auto}
+.firmaauto .tr{display:block;width:110px;height:6px;background:var(--rosso);margin:26px auto 24px}
+.firmaauto p{font-size:42px;font-weight:600;letter-spacing:-.02em}
+#p-auto.on .firmaauto{animation:firmaauto 1s cubic-bezier(.2,.8,.2,1) 9s forwards}
+@keyframes firmaauto{to{opacity:1;transform:translate(-50%,-50%)}}
+#p-auto .barra{z-index:2}
 #avvio{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:30px;background:var(--nero);font-size:48px}
 #avvio.on{display:flex}
 #avvio small{font-size:28px;color:#9a9ba0}
@@ -133,9 +162,10 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     <img class="logo" src="assets/img/logo.png" alt="Autocar Service">
     <div class="centro">
       <div class="ora js-ora">--:--</div>
-      <div class="data js-data"></div>
+      <div class="data"><span class="js-data"></span><span class="meteo js-meteo"></span></div>
       <div class="stato js-stato"><i></i><span>&nbsp;</span></div>
     </div>
+    <div class="fonte js-fonte" hidden>Meteo: MET Norway</div>
     <div class="barra"><b></b></div>
     <div class="firma">autocar-service.it</div>
   </section>
@@ -177,24 +207,25 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     <div class="firma">Powered by Massimo Franco</div>
   </section>
 
-  <!-- settore 05: tuning e montaggio, foto a tutto schermo -->
-  <section class="pausa piena" id="p-tuning">
-    <div class="slides js-slide">
-      <div class="sl"><img src="assets/tv/tun_stelvio.webp" alt=""></div>
-      <div class="sl due"><img src="assets/tv/tun_fiesta.webp" alt=""><img src="assets/tv/tun_rs6.webp" alt=""></div>
-      <div class="sl due"><img src="assets/tv/tun_911a.webp" alt=""><img src="assets/tv/tun_911b.webp" alt=""></div>
+  <!-- pausa: puzzle con le auto dei clienti -->
+  <section class="pausa" id="p-auto">
+    <div class="mosaico">
+      <div class="tes"><img src="assets/tv/auto_fiesta.webp" alt=""><span>Ford Fiesta ST</span></div>
+      <div class="tes"><img src="assets/tv/auto_911.webp" alt=""><span>Porsche 911</span></div>
+      <div class="tes"><img src="assets/tv/auto_stelvio.webp" alt=""><span>Alfa Romeo Stelvio</span></div>
+      <div class="tes"><img src="assets/tv/auto_rs6.webp" alt=""><span>Audi RS6</span></div>
+      <div class="tes"><img src="assets/tv/auto_stelvio_luci.webp" alt=""><span>Stelvio &middot; kit luci</span></div>
+      <div class="tes"><img src="assets/tv/auto_motore.webp" alt=""><span>Revisione motore</span></div>
+      <div class="tes"><img src="assets/tv/auto_rs6_freni.webp" alt=""><span>Audi RS6</span></div>
+      <div class="tes"><img src="assets/tv/auto_mercedes.webp" alt=""><span>Mercedes</span></div>
+      <div class="tes"><img src="assets/tv/auto_officina.webp" alt=""><span>In officina</span></div>
+      <div class="tes"><img src="assets/tv/auto_macan.webp" alt=""><span>Porsche Macan</span></div>
+      <div class="tes"><img src="assets/tv/auto_911b.webp" alt=""><span>Porsche 911</span></div>
+      <div class="tes"><img src="assets/tv/auto_stelvio2.webp" alt=""><span>Alfa Romeo Stelvio</span></div>
     </div>
-    <div class="velo"></div>
-    <img class="marchio" src="assets/img/logo.png" alt="Autocar Service">
-    <div class="titolo"><div class="eyebrow">Servizi 05</div><h2>Tuning e montaggio</h2><span class="tr"></span><p>Kit, assetti, luci e preparazioni sportive, montati come di fabbrica.</p></div>
-  </section>
-
-  <!-- settore 06: carro attrezzi, una foto a tutto schermo -->
-  <section class="pausa piena" id="p-carro">
-    <div class="slides"><div class="sl vis"><img src="assets/tv/carro_full.webp" alt=""></div></div>
-    <div class="velo"></div>
-    <img class="marchio" src="assets/img/logo.png" alt="Autocar Service">
-    <div class="titolo"><div class="eyebrow">Servizi 06 &middot; Soccorso stradale</div><h2>Carro attrezzi</h2><span class="tr"></span><p>Recuperiamo l&rsquo;auto in panne e la portiamo direttamente in officina.</p><div class="num">347 856 7108</div></div>
+    <div class="luce"></div>
+    <div class="firmaauto"><img src="assets/img/logo.png" alt="Autocar Service"><span class="tr"></span><p>Le auto dei nostri clienti</p></div>
+    <div class="barra"><b></b></div>
   </section>
 
   <div id="avvio"><div>Premi <b>OK</b> per avviare</div><small>Autocar Service &middot; vetrina TV</small></div>
@@ -204,16 +235,16 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 (function () {
   'use strict';
   var V = 'assets/tv/';
-  var VER = '?v=2';
+  var VER = '?v=4';
   // scaletta: video del settore e poi pausa da 30 s
   var SCALETTA = [
     { v: 'intro.mp4' },
     { v: 'settore1.mp4' }, { p: 'p-ora' },
     { v: 'settore2.mp4' }, { p: 'p-orari' },
-    { v: 'settore3.mp4' }, { p: 'p-qr' },
-    { v: 'settore4.mp4' }, { p: 'p-ora' },
-    { p: 'p-tuning', d: 30000 }, { p: 'p-orari' },
-    { p: 'p-carro', d: 20000 }, { p: 'p-qr' }
+    { v: 'settore3.mp4' }, { p: 'p-ora' },
+    { v: 'settore4.mp4' }, { p: 'p-orari' },
+    { v: 'settore5.mp4' }, { p: 'p-auto' },
+    { v: 'settore6.mp4' }, { p: 'p-qr' }   // il QR per le recensioni resta sempre l'ultima pausa
   ];
   var PAUSA = 30000;
   var palco = document.getElementById('palco');
@@ -268,6 +299,30 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     });
   }
   aggiornaOra(); setInterval(aggiornaOra, 1000);
+
+  // meteo a Saint-Marcel (MET Norway, letto tramite meteo.php sul nostro server)
+  function descrMeteo(c) {
+    c = String(c || '').replace(/_(day|night|polartwilight)$/, '');
+    if (c.indexOf('thunder') >= 0) return 'temporale';
+    if (c.indexOf('sleet') >= 0) return 'nevischio';
+    if (c.indexOf('snow') >= 0) return c.indexOf('heavy') >= 0 ? 'neve forte' : 'neve';
+    if (c.indexOf('rain') >= 0) return c.indexOf('light') >= 0 ? 'pioggia debole' : (c.indexOf('heavy') >= 0 ? 'pioggia forte' : 'pioggia');
+    return { clearsky: 'sereno', fair: 'poco nuvoloso', partlycloudy: 'parzialmente nuvoloso', cloudy: 'nuvoloso', fog: 'nebbia' }[c] || '';
+  }
+  function aggiornaMeteo() {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'meteo.php?_=' + Date.now()); x.timeout = 10000;
+    x.onload = function () {
+      try {
+        var j = JSON.parse(x.responseText); if (j.t === null || j.t === undefined) return;
+        var txt = Math.round(j.t) + '° ' + descrMeteo(j.s);
+        Array.prototype.forEach.call(document.querySelectorAll('.js-meteo'), function (el) { el.textContent = txt.trim(); });
+        Array.prototype.forEach.call(document.querySelectorAll('.js-fonte'), function (el) { el.hidden = false; });
+      } catch (e) {}
+    };
+    x.send();
+  }
+  aggiornaMeteo(); setInterval(aggiornaMeteo, 15 * 60 * 1000);
 
   // ---------- riproduzione ----------
   function prossimoVideo(da) {
