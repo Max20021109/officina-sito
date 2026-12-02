@@ -41,14 +41,27 @@ video.on{opacity:1}
 .pausa.on .barra b{animation:avanza 30s linear forwards}
 @keyframes avanza{to{width:100%}}
 .firma{position:absolute;right:110px;bottom:50px;font-size:20px;color:rgba(255,255,255,.35)}
-/* pausa ORA */
-#p-ora .logo{left:50%;top:110px;transform:translateX(-50%);width:520px}
-#p-ora .centro{position:absolute;left:0;right:0;top:430px;text-align:center}
-#p-ora .ora{font-size:300px}
-#p-ora .data{margin-top:26px}
-.meteo:not(:empty)::before{content:"\00B7";color:var(--rosso);margin:0 .45em}
-.fonte{position:absolute;right:48px;bottom:40px;font-size:16px;color:rgba(255,255,255,.35);letter-spacing:.04em}
-#p-ora .stato{margin-top:34px}
+/* pausa ORA: video dell'officina in sottofondo, orario senza secondi */
+#p-ora video.sfondo{opacity:1;transition:none;object-fit:cover}
+#p-ora .velo-ora{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 54%,rgba(7,8,10,.14) 0%,rgba(7,8,10,.72) 100%),linear-gradient(180deg,rgba(7,8,10,.55) 0%,rgba(7,8,10,.05) 34%,rgba(7,8,10,.62) 100%)}
+#p-ora .logo{left:50%;top:78px;transform:translateX(-50%);width:500px;filter:drop-shadow(0 8px 28px rgba(0,0,0,.65))}
+#p-ora .centro{position:absolute;left:0;right:0;top:392px;text-align:center}
+.tricolore{position:absolute;left:50%;top:352px;width:300px;height:6px;transform:translateX(-50%);display:flex;border-radius:3px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.tricolore i{flex:1}.tricolore i:nth-child(1){background:#009246}.tricolore i:nth-child(2){background:#f4f5f0}.tricolore i:nth-child(3){background:#ce2b37}
+.fascia{position:relative;display:inline-block;padding:6px 150px 14px}
+.fascia::before{content:"";position:absolute;inset:0;transform:skewX(-14deg);background:linear-gradient(180deg,rgba(16,17,20,.74),rgba(8,9,11,.86));
+  border:1px solid rgba(255,255,255,.07);border-left:4px solid var(--rosso);border-right:4px solid var(--rosso);box-shadow:0 34px 80px -30px rgba(0,0,0,.95)}
+.fascia::after{content:"";position:absolute;right:-26px;bottom:-1px;width:46%;height:3px;background:linear-gradient(90deg,transparent,var(--rosso));transform:skewX(-14deg)}
+.orario{position:relative;font-size:252px;font-weight:800;font-style:italic;letter-spacing:-.015em;line-height:1.02;font-variant-numeric:tabular-nums;color:#f4f4f2;text-shadow:0 6px 30px rgba(0,0,0,.45)}
+.orario .dp{color:var(--rosso);margin:0 .03em;position:relative;top:-.07em}
+.riga-info{display:flex;justify-content:center;align-items:center;margin-top:44px;font-size:40px;color:#e8e8eb}
+.riga-info .info{display:inline-flex;align-items:center;gap:16px;text-transform:capitalize}
+.riga-info svg{width:44px;height:44px;stroke:#e8e8eb;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.riga-info .sep{display:block;width:2px;height:46px;margin:0 34px 0 38px;background:rgba(255,255,255,.32)}
+.riga-info .vuoto{display:none}
+#p-ora .stato{margin-top:38px;background:rgba(10,11,13,.62);border-color:rgba(255,255,255,.16)}
+#p-ora .stato span b{font-weight:700}
+.fonte{position:absolute;left:110px;bottom:50px;font-size:16px;color:rgba(255,255,255,.35);letter-spacing:.04em}
 /* pause ORARI e QR: logo + ora a sinistra, contenuto a destra */
 .sx{position:absolute;left:110px;top:110px;width:720px}
 .sx .logo{position:static;width:440px}
@@ -157,12 +170,18 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   <video id="v1" muted playsinline preload="auto"></video>
   <video id="v2" muted playsinline preload="auto"></video>
 
-  <!-- pausa: ora esatta -->
+  <!-- pausa: ora (senza secondi) con video dell'officina in sottofondo -->
   <section class="pausa" id="p-ora">
+    <video class="sfondo" muted loop playsinline preload="auto" src="assets/video/hero-officina.mp4?v=2"></video>
+    <div class="velo-ora"></div>
     <img class="logo" src="assets/img/logo.png" alt="Autocar Service">
+    <div class="tricolore"><i></i><i></i><i></i></div>
     <div class="centro">
-      <div class="ora js-ora">--:--</div>
-      <div class="data"><span class="js-data"></span><span class="meteo js-meteo"></span></div>
+      <div class="fascia"><div class="orario"><span class="js-hh">--</span><span class="dp">:</span><span class="js-mm">--</span></div></div>
+      <div class="riga-info">
+        <span class="info"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17.5h2M11 17.5h2"/></svg><span class="js-data"></span></span>
+        <span class="info meteo-info vuoto"><i class="sep"></i><span class="js-meteo-ico"></span><span class="js-meteo-t"></span></span>
+      </div>
       <div class="stato js-stato"><i></i><span>&nbsp;</span></div>
     </div>
     <div class="fonte js-fonte" hidden>Meteo: MET Norway</div>
@@ -235,7 +254,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 (function () {
   'use strict';
   var V = 'assets/tv/';
-  var VER = '?v=4';
+  var VER = '?v=5';
   // scaletta: video del settore e poi pausa da 30 s
   var SCALETTA = [
     { v: 'intro.mp4' },
@@ -278,7 +297,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
         .formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
     } catch (e) { g = { hour: ('0' + d.getHours()).slice(-2), minute: ('0' + d.getMinutes()).slice(-2), second: ('0' + d.getSeconds()).slice(-2), weekday: '', day: d.getDate(), month: '' }; }
     var hh = String(g.hour).replace('24', '00');
-    var oraHtml = hh + ':' + g.minute + '<span class="sec">:' + g.second + '</span>';
+    var oraHtml = hh + ':' + g.minute;
     var data = g.weekday + ' ' + g.day + ' ' + g.month;
     var gi = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'].indexOf(String(g.weekday).toLowerCase());
     if (gi < 0) { gi = d.getDay(); }
@@ -300,6 +319,39 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   }
   aggiornaOra(); setInterval(aggiornaOra, 1000);
 
+
+  // orologio grande della pausa ora: niente secondi, cambia solo quando cambia il minuto
+  function aggiornaOrologio() {
+    var d = new Date(), g = {};
+    try { new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { g[x.type] = x.value; }); }
+    catch (e) { g = { hour: ('0' + d.getHours()).slice(-2), minute: ('0' + d.getMinutes()).slice(-2) }; }
+    var hh = String(g.hour).replace('24', '00');
+    Array.prototype.forEach.call(document.querySelectorAll('.js-hh'), function (el) { if (el.textContent !== hh) { el.textContent = hh; } });
+    Array.prototype.forEach.call(document.querySelectorAll('.js-mm'), function (el) { if (el.textContent !== g.minute) { el.textContent = g.minute; } });
+  }
+  aggiornaOrologio(); setInterval(aggiornaOrologio, 1000);
+
+  var ICONE = {
+    sole: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    luna: '<path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/>',
+    solenuvola: '<path d="M8.5 3v1.3M3.6 5.1l.9.9M2 9.5h1.3M13.4 5.1l-.9.9"/><path d="M5.6 11.6a3.4 3.4 0 0 1 6-3.2"/><path d="M8.5 20h9a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.2A3 3 0 0 0 8.5 20z"/>',
+    nuvola: '<path d="M7 19h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 12.2 3.4 3.4 0 0 0 7 19z"/>',
+    pioggia: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 8.7 3.4 3.4 0 0 0 7 15.5z"/><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/>',
+    neve: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 8.7 3.4 3.4 0 0 0 7 15.5z"/><path d="M8 19.5h.01M12 21h.01M16 19.5h.01M10 22.5h.01M14 22.5h.01"/>',
+    temporale: '<path d="M7 15.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 8.7 3.4 3.4 0 0 0 7 15.5z"/><path d="M12.5 15.5l-2 3.5h3l-2 3.5"/>',
+    nebbia: '<path d="M4 9h16M3 13h18M5 17h14"/>'
+  };
+  function iconaMeteo(c) {
+    c = String(c || ''); var notte = c.indexOf('_night') >= 0; c = c.replace(/_(day|night|polartwilight)$/, '');
+    if (c.indexOf('thunder') >= 0) return 'temporale';
+    if (c.indexOf('snow') >= 0 || c.indexOf('sleet') >= 0) return 'neve';
+    if (c.indexOf('rain') >= 0) return 'pioggia';
+    if (c === 'fog') return 'nebbia';
+    if (c === 'cloudy') return 'nuvola';
+    if (c === 'fair' || c === 'partlycloudy') return notte ? 'nuvola' : 'solenuvola';
+    return notte ? 'luna' : 'sole';
+  }
+
   // meteo a Saint-Marcel (MET Norway, letto tramite meteo.php sul nostro server)
   function descrMeteo(c) {
     c = String(c || '').replace(/_(day|night|polartwilight)$/, '');
@@ -315,8 +367,11 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     x.onload = function () {
       try {
         var j = JSON.parse(x.responseText); if (j.t === null || j.t === undefined) return;
-        var txt = Math.round(j.t) + '° ' + descrMeteo(j.s);
-        Array.prototype.forEach.call(document.querySelectorAll('.js-meteo'), function (el) { el.textContent = txt.trim(); });
+        var dsc = descrMeteo(j.s), txt = Math.round(j.t) + '°C' + (dsc ? '\u2003' + dsc : '');
+        var ico = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONE[iconaMeteo(j.s)] + '</svg>';
+        Array.prototype.forEach.call(document.querySelectorAll('.js-meteo-t'), function (el) { el.textContent = txt; });
+        Array.prototype.forEach.call(document.querySelectorAll('.js-meteo-ico'), function (el) { el.innerHTML = ico; });
+        Array.prototype.forEach.call(document.querySelectorAll('.meteo-info'), function (el) { el.classList.remove('vuoto'); });
         Array.prototype.forEach.call(document.querySelectorAll('.js-fonte'), function (el) { el.hidden = false; });
       } catch (e) {}
     };
@@ -331,7 +386,10 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   function precarica(lettore, nome) {
     if (lettore.getAttribute('data-n') !== nome) { lettore.setAttribute('data-n', nome); lettore.src = V + nome + VER; lettore.load(); }
   }
-  function spegniPause() { Array.prototype.forEach.call(document.querySelectorAll('.pausa'), function (p) { p.classList.remove('on'); }); }
+  function spegniPause() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pausa'), function (p) { p.classList.remove('on'); });
+    Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { try { v.pause(); } catch (e) {} });
+  }
 
   function passo() {
     var x = SCALETTA[i];
@@ -352,6 +410,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       var p = document.getElementById(x.p);
       var dur = x.d || PAUSA; var b = p.querySelector('.barra b'); if (b) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'avanza ' + (dur / 1000) + 's linear forwards'; }
       spegniPause(); p.classList.remove('due'); p.classList.add('on');
+      var sv = p.querySelector('video.sfondo'); if (sv) { try { sv.currentTime = 0; var pp = sv.play(); if (pp && pp.catch) { pp.catch(function () {}); } } catch (e) {} }
       var sl = p.querySelector('.js-slide');
       if (sl) { var fo = sl.querySelectorAll('.sl'), k = 0; Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === 0); });
         var t = setInterval(function () { k++; if (k >= fo.length) { clearInterval(t); return; } Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === k); }); }, dur / fo.length); }
