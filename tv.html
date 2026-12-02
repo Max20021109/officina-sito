@@ -42,7 +42,9 @@ video.on{opacity:1}
 @keyframes avanza{to{width:100%}}
 .firma{position:absolute;right:110px;bottom:50px;font-size:20px;color:rgba(255,255,255,.35)}
 /* pausa ORA: video dell'officina in sottofondo, orario senza secondi */
-#p-ora video.sfondo{opacity:1;transition:none;object-fit:cover}
+#p-ora .sfondo-foto{position:absolute;inset:0;background:#07080a url(assets/video/hero-officina.jpg?v=2) center/cover no-repeat}
+#p-ora video.sfondo{opacity:0;transition:opacity .8s;object-fit:cover;background:transparent}
+#p-ora video.sfondo.va{opacity:1}
 #p-ora .velo-ora{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 54%,rgba(7,8,10,.14) 0%,rgba(7,8,10,.72) 100%),linear-gradient(180deg,rgba(7,8,10,.55) 0%,rgba(7,8,10,.05) 34%,rgba(7,8,10,.62) 100%)}
 #p-ora .logo{left:50%;top:78px;transform:translateX(-50%);width:500px;filter:drop-shadow(0 8px 28px rgba(0,0,0,.65))}
 #p-ora .centro{position:absolute;left:0;right:0;top:392px;text-align:center}
@@ -172,7 +174,8 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   <!-- pausa: ora (senza secondi) con video dell'officina in sottofondo -->
   <section class="pausa" id="p-ora">
-    <video class="sfondo" muted loop playsinline preload="auto" src="assets/video/hero-officina.mp4?v=2"></video>
+    <div class="sfondo-foto"></div>
+    <video class="sfondo" muted loop playsinline preload="auto" poster="assets/video/hero-officina.jpg?v=2" src="assets/video/hero-officina.mp4?v=2"></video>
     <div class="velo-ora"></div>
     <img class="logo" src="assets/img/logo.png" alt="Autocar Service">
     <div class="tricolore"><i></i><i></i><i></i></div>
@@ -388,33 +391,46 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   }
   function spegniPause() {
     Array.prototype.forEach.call(document.querySelectorAll('.pausa'), function (p) { p.classList.remove('on'); });
-    Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { try { v.pause(); } catch (e) {} });
+    Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { try { v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} });
   }
 
+  // un solo lettore per i settori: la Fire Stick regge male piu' video aperti insieme
+  var lettore = lettori[0];
   function passo() {
     var x = SCALETTA[i];
     if (i === 0 && Date.now() - avviato > 6 * 3600 * 1000) { location.reload(); return; } // ogni 6 ore ricarica (prende gli aggiornamenti)
     if (x.v) {
-      var l = lettori[attivo], altro = lettori[1 - attivo];
+      var l = lettore, partito = false, chiuso = false, ultimo = -1, fermo = 0, attesa = 0, cane;
+      var vai = function () { if (chiuso) { return; } chiuso = true; clearInterval(cane); l.onended = l.onerror = l.onplaying = null; avanti(); };
       precarica(l, x.v);
-      l.currentTime = 0;
+      try { l.currentTime = 0; } catch (e) {}
+      // il video si mostra solo quando sta davvero andando: fino ad allora resta la pausa, mai lo schermo nero
+      l.onplaying = function () { if (partito) { return; } partito = true; l.classList.add('on'); setTimeout(spegniPause, 300); };
+      l.onended = vai;
+      l.onerror = function () { setTimeout(vai, 500); };
       var pr = l.play();
       if (pr && pr.catch) { pr.catch(function (e) { if (e && e.name === 'NotAllowedError') { document.getElementById('avvio').classList.add('on'); } }); }
-      l.classList.add('on'); altro.classList.remove('on');
-      setTimeout(spegniPause, 300);
-      precarica(altro, prossimoVideo(i));
-      l.onended = function () { l.onended = null; avanti(); };
-      l.onerror = function () { l.onerror = null; setTimeout(avanti, 1000); };
-      attivo = 1 - attivo;
+      // sicurezza: se non parte entro 12 s o resta fermo 8 s, passa al pezzo dopo
+      cane = setInterval(function () {
+        if (document.getElementById('avvio').classList.contains('on')) { return; }
+        if (!partito) { if (++attesa >= 12) { vai(); } return; }
+        if (l.currentTime === ultimo) { if (++fermo >= 8) { vai(); } } else { fermo = 0; ultimo = l.currentTime; }
+      }, 1000);
     } else {
       var p = document.getElementById(x.p);
       var dur = x.d || PAUSA; var b = p.querySelector('.barra b'); if (b) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = 'avanza ' + (dur / 1000) + 's linear forwards'; }
       spegniPause(); p.classList.remove('due'); p.classList.add('on');
-      var sv = p.querySelector('video.sfondo'); if (sv) { try { sv.currentTime = 0; var pp = sv.play(); if (pp && pp.catch) { pp.catch(function () {}); } } catch (e) {} }
+      var sv = p.querySelector('video.sfondo');
+      if (sv) { sv.classList.remove('va'); sv.onplaying = function () { sv.classList.add('va'); }; try { if (!sv.getAttribute('src') && sv.getAttribute('data-src')) { sv.setAttribute('src', sv.getAttribute('data-src')); sv.load(); } var pp = sv.play(); if (pp && pp.catch) { pp.catch(function () {}); } } catch (e) {} }
       var sl = p.querySelector('.js-slide');
       if (sl) { var fo = sl.querySelectorAll('.sl'), k = 0; Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === 0); });
         var t = setInterval(function () { k++; if (k >= fo.length) { clearInterval(t); return; } Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === k); }); }, dur / fo.length); }
-      setTimeout(function () { lettori.forEach(function (v) { v.classList.remove('on'); }); }, 900);
+      // il video del settore sparisce dietro la pausa; il prossimo si precarica solo se la pausa non ha un suo video
+      var prossimo = prossimoVideo(i);
+      setTimeout(function () {
+        lettore.classList.remove('on'); try { lettore.pause(); } catch (e) {}
+        if (!sv) { precarica(lettore, prossimo); }
+      }, 1200);
       setTimeout(avanti, dur);
     }
   }
@@ -424,12 +440,12 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     document.getElementById('avvio').classList.remove('on');
     var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (fs && !document.fullscreenElement) { try { var r = fs.call(el); if (r && r.then) { r.then(function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); } }).catch(function () {}); } } catch (e) {} }
-    var l = lettori[1 - attivo]; if (l.paused && l.src) { l.play().catch(function () {}); }
+    if (lettore.paused && lettore.src) { lettore.play().catch(function () {}); }
   }
   document.addEventListener('keydown', avvia);
   document.addEventListener('click', avvia);
 
-  precarica(lettori[0], SCALETTA[0].v);
+  precarica(lettore, SCALETTA[0].v);
   passo();
 })();
 </script>
