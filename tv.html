@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autocar Service · TV</title>
 <!-- Vetrina per la TV della sala d'attesa (si apre col browser della TV a schermo intero).
-     Alterna i video dei settori e le pause da 30 s con l'ora esatta, gli orari e il QR.
+     Alterna i video dei settori e le pause da 60 s con l'ora esatta, gli orari e il QR.
      Non serve su Google. -->
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -21,9 +21,10 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
 /* palco 1920x1080 scalato per stare in qualsiasi schermo (alcune TV dichiarano 1280x720) */
 #palco{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--nero);overflow:hidden;
   font-family:"Inter Tight",system-ui,sans-serif;color:#f4f4f2}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .6s}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transition:opacity .4s}
 video.on{opacity:1}
-.pausa{position:absolute;inset:0;opacity:0;transition:opacity .9s;pointer-events:none;
+video.esce{opacity:0;transition:opacity 1.4s ease-in-out}
+.pausa{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;
   background:radial-gradient(900px 700px at 15% 85%,rgba(227,52,42,.20),transparent 70%),radial-gradient(800px 600px at 95% 10%,rgba(227,52,42,.10),transparent 70%),var(--nero)}
 .pausa.on{opacity:1}
 .logo{position:absolute;width:420px;height:auto}
@@ -38,7 +39,7 @@ video.on{opacity:1}
 .stato.chiuso i{background:var(--rosso)}
 .barra{position:absolute;left:110px;right:110px;bottom:95px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
 .barra b{display:block;height:100%;width:0;background:var(--rosso)}
-.pausa.on .barra b{animation:avanza 30s linear forwards}
+.pausa.on .barra b{animation:avanza 60s linear forwards}
 @keyframes avanza{to{width:100%}}
 .firma{position:absolute;right:110px;bottom:50px;font-size:20px;color:rgba(255,255,255,.35)}
 /* pausa ORA: video dell'officina in sottofondo, orario senza secondi */
@@ -126,33 +127,38 @@ video.on{opacity:1}
 .qrbox{width:560px;height:560px;padding:34px;border-radius:40px;background:#fff;box-shadow:0 40px 90px -30px rgba(227,52,42,.45)}
 .qrbox img{width:100%;height:100%;image-rendering:pixelated;display:block}
 .qrdx .st{color:#f5b400;font-size:46px;letter-spacing:10px;margin-top:26px}
-/* pausa AUTO: puzzle di foto che si riempie a tessere, poi il logo */
-#p-auto{background:#07080a}
-.mosaico{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr);gap:8px;perspective:1800px}
-.tes{position:relative;overflow:hidden;background:#0d0e11;opacity:0;transform:rotateY(-80deg) scale(.86);transform-origin:0 50%}
-.tes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14)}
-.tes::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,8,10,.85) 0%,rgba(7,8,10,0) 36%)}
-.tes:nth-child(-n+6)::after{background:linear-gradient(180deg,rgba(7,8,10,.85) 0%,rgba(7,8,10,0) 36%)}
-.tes span{position:absolute;left:22px;bottom:26px;z-index:1;display:flex;align-items:center;gap:12px;font-family:"JBM",ui-monospace,monospace;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:#f4f4f2;white-space:nowrap;opacity:0}
-.tes:nth-child(-n+6) span{top:26px;bottom:auto}
-.tes span::before{content:"";width:22px;height:3px;background:var(--rosso)}
-.tes:nth-child(1){--d:0.4s}.tes:nth-child(9){--d:0.7s}.tes:nth-child(4){--d:1.0s}.tes:nth-child(12){--d:1.3s}.tes:nth-child(7){--d:1.6s}.tes:nth-child(2){--d:1.9s}.tes:nth-child(10){--d:2.2s}.tes:nth-child(5){--d:2.5s}.tes:nth-child(8){--d:2.8s}.tes:nth-child(3){--d:3.1s}.tes:nth-child(11){--d:3.4s}.tes:nth-child(6){--d:3.7s}
-#p-auto.on .tes{animation:tesEntra 1.1s cubic-bezier(.2,.8,.2,1) var(--d) forwards}
-#p-auto.on .tes img{animation:tesZoom 30s linear var(--d) forwards}
-#p-auto.on .tes span{animation:tesTesto .6s ease-out calc(var(--d) + .7s) forwards}
-@keyframes tesEntra{0%{opacity:0;transform:rotateY(-80deg) scale(.86)}35%{opacity:1}100%{opacity:1;transform:none}}
-@keyframes tesZoom{to{transform:scale(1)}}
-@keyframes tesTesto{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.luce{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-100%)}
-#p-auto.on .luce{animation:luce 1.6s ease-in-out 5.6s forwards}
-@keyframes luce{to{transform:translateX(100%)}}
-.firmaauto{position:absolute;left:50%;top:50%;width:760px;padding:46px 60px 50px;transform:translate(-50%,-44%);opacity:0;text-align:center;background:rgba(7,8,10,.86);border:1px solid rgba(255,255,255,.1);border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
-.firmaauto img{width:420px;height:auto}
-.firmaauto .tr{display:block;width:110px;height:6px;background:var(--rosso);margin:26px auto 24px}
-.firmaauto p{font-size:42px;font-weight:600;letter-spacing:-.02em}
-#p-auto.on .firmaauto{animation:firmaauto 1s cubic-bezier(.2,.8,.2,1) 9s forwards}
-@keyframes firmaauto{to{opacity:1;transform:translate(-50%,-50%)}}
-#p-auto .barra{z-index:2}
+/* pausa FOTO: 3 scatti a tutto schermo, poi schede 'descrizione a sinistra, foto a destra' */
+#p-foto{background:#07080a}
+#p-foto .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease-in-out}
+#p-foto .sl.vis{opacity:1}
+#p-foto .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#p-foto .zoom{transition:transform 14s linear;transform:scale(1.06)}
+#p-foto .sl.vis .zoom{transform:scale(1)}
+/* scatto largo a tutto schermo */
+#p-foto .pieno .ph{position:absolute;top:0;height:100%;width:auto;max-width:none}
+#p-foto .pieno.cover .ph{left:0;width:100%;object-fit:cover}
+#p-foto .pieno.dx .ph{left:1030px}
+#p-foto .pieno::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,8,10,.88) 0%,rgba(7,8,10,.5) 22%,rgba(7,8,10,0) 44%)}
+#p-foto .terzo{position:absolute;left:110px;bottom:120px;z-index:2;opacity:0;transform:translateX(-46px);transition:opacity .9s ease-out .7s,transform .9s ease-out .7s}
+#p-foto .sl.vis .terzo{opacity:1;transform:none}
+#p-foto .terzo .e{display:flex;align-items:center;gap:22px;font-family:"JBM",ui-monospace,monospace;font-size:26px;letter-spacing:.24em;text-transform:uppercase;color:#ff5a50}
+#p-foto .terzo .e::before{content:"";width:48px;height:4px;background:var(--rosso)}
+#p-foto .terzo h2{font-size:104px;font-weight:600;letter-spacing:-.035em;line-height:1;margin-top:22px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+/* scheda: descrizione a sinistra, foto a destra */
+#p-foto .scheda{background:radial-gradient(900px 700px at 10% 90%,rgba(227,52,42,.20),transparent 70%),var(--nero)}
+#p-foto .scheda .sx2{position:absolute;left:110px;top:0;bottom:0;width:740px;display:flex;flex-direction:column;justify-content:center}
+#p-foto .scheda .lg{position:absolute;left:110px;top:100px;width:330px;height:auto}
+#p-foto .scheda .e{display:flex;align-items:center;gap:22px;font-family:"JBM",ui-monospace,monospace;font-size:26px;letter-spacing:.24em;text-transform:uppercase;color:#ff5a50;opacity:0;transform:translateY(14px);transition:opacity .8s ease-out .6s,transform .8s ease-out .6s}
+#p-foto .scheda .e::before{content:"";width:48px;height:4px;background:var(--rosso)}
+#p-foto .scheda h2{font-size:100px;font-weight:600;letter-spacing:-.035em;line-height:1.02;margin-top:30px;opacity:0;transform:translateY(24px);transition:opacity .9s ease-out .8s,transform .9s ease-out .8s}
+#p-foto .scheda .tr{display:block;width:140px;height:6px;background:var(--rosso);margin-top:40px;transform:scaleX(0);transform-origin:0 50%;transition:transform .8s ease-out 1.2s}
+#p-foto .scheda .n{position:absolute;left:110px;bottom:92px;font-family:"JBM",ui-monospace,monospace;font-size:26px;letter-spacing:.2em;color:#c9cacf}
+#p-foto .scheda .n b{color:var(--rosso);font-weight:500}
+#p-foto .sl.vis .e,#p-foto .sl.vis h2{opacity:1;transform:none}
+#p-foto .sl.vis .tr{transform:none}
+#p-foto .scheda .ft{position:absolute;right:0;top:0;width:960px;height:100%;overflow:hidden;background:#0d0e11;border-left:3px solid var(--rosso)}
+#p-foto .scheda .ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#p-foto .barra{z-index:3}
 #avvio{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:30px;background:var(--nero);font-size:48px}
 #avvio.on{display:flex}
 #avvio small{font-size:28px;color:#9a9ba0}
@@ -229,24 +235,20 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     <div class="firma">Powered by Massimo Franco</div>
   </section>
 
-  <!-- pausa: puzzle con le auto dei clienti -->
-  <section class="pausa" id="p-auto">
-    <div class="mosaico">
-      <div class="tes"><img src="assets/tv/auto_fiesta.webp" alt=""><span>Ford Fiesta ST</span></div>
-      <div class="tes"><img src="assets/tv/auto_911.webp" alt=""><span>Porsche 911</span></div>
-      <div class="tes"><img src="assets/tv/auto_stelvio.webp" alt=""><span>Alfa Romeo Stelvio</span></div>
-      <div class="tes"><img src="assets/tv/auto_rs6.webp" alt=""><span>Audi RS6</span></div>
-      <div class="tes"><img src="assets/tv/auto_stelvio_luci.webp" alt=""><span>Stelvio &middot; kit luci</span></div>
-      <div class="tes"><img src="assets/tv/auto_motore.webp" alt=""><span>Revisione motore</span></div>
-      <div class="tes"><img src="assets/tv/auto_rs6_freni.webp" alt=""><span>Audi RS6</span></div>
-      <div class="tes"><img src="assets/tv/auto_mercedes.webp" alt=""><span>Mercedes</span></div>
-      <div class="tes"><img src="assets/tv/auto_officina.webp" alt=""><span>In officina</span></div>
-      <div class="tes"><img src="assets/tv/auto_macan.webp" alt=""><span>Porsche Macan</span></div>
-      <div class="tes"><img src="assets/tv/auto_911b.webp" alt=""><span>Porsche 911</span></div>
-      <div class="tes"><img src="assets/tv/auto_stelvio2.webp" alt=""><span>Alfa Romeo Stelvio</span></div>
+  <!-- pausa: foto della nostra officina (3 scatti a tutto schermo, poi schede 7 s) -->
+  <section class="pausa" id="p-foto">
+    <div class="js-slide">
+      <div class="sl pieno dx" data-d="3600"><img class="bg" src="assets/tv/foto/b21.webp" alt=""><img class="ph zoom" src="assets/tv/foto/f21.webp" alt=""><div class="terzo"><div class="e">Dalla nostra officina</div><h2>Revisione motori</h2></div></div>
+      <div class="sl pieno cover" data-d="3600"><img class="bg" src="assets/tv/foto/b18.webp" alt=""><img class="ph zoom" src="assets/tv/foto/f18.webp" alt=""><div class="terzo"><div class="e">Dalla nostra officina</div><h2>Equilibratura e gomme</h2></div></div>
+      <div class="sl pieno cover" data-d="3600"><img class="bg" src="assets/tv/foto/b22.webp" alt=""><img class="ph zoom" src="assets/tv/foto/f22.webp" alt=""><div class="terzo"><div class="e">Dalla nostra officina</div><h2>La nostra officina</h2></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Ford Fiesta ST</h2><span class="tr"></span></div><div class="n"><b>01</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f01.webp" alt="" style="object-position:50% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Audi RS6</h2><span class="tr"></span></div><div class="n"><b>02</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f03.webp" alt="" style="object-position:50% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Porsche Macan</h2><span class="tr"></span></div><div class="n"><b>03</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f04.webp" alt="" style="object-position:50% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Audi RS6<br>cerchi e freni</h2><span class="tr"></span></div><div class="n"><b>04</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f05.webp" alt="" style="object-position:50% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Renault Clio</h2><span class="tr"></span></div><div class="n"><b>05</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f10.webp" alt="" style="object-position:30% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Porsche 911</h2><span class="tr"></span></div><div class="n"><b>06</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f11.webp" alt="" style="object-position:30% 50%"></div></div>
+      <div class="sl scheda" data-d="7000"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Alfa Romeo Stelvio</h2><span class="tr"></span></div><div class="n"><b>07</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f20.webp" alt="" style="object-position:55% 50%"></div></div>
     </div>
-    <div class="luce"></div>
-    <div class="firmaauto"><img src="assets/img/logo.png" alt="Autocar Service"><span class="tr"></span><p>Le auto dei nostri clienti</p></div>
     <div class="barra"><b></b></div>
   </section>
 
@@ -257,18 +259,18 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 (function () {
   'use strict';
   var V = 'assets/tv/';
-  var VER = '?v=5';
-  // scaletta: video del settore e poi pausa da 30 s
+  var VER = '?v=6';
+  // scaletta: video del settore e poi pausa da 60 s
   var SCALETTA = [
     { v: 'intro.mp4' },
     { v: 'settore1.mp4' }, { p: 'p-ora' },
     { v: 'settore2.mp4' }, { p: 'p-orari' },
     { v: 'settore3.mp4' }, { p: 'p-ora' },
     { v: 'settore4.mp4' }, { p: 'p-orari' },
-    { v: 'settore5.mp4' }, { p: 'p-auto' },
+    { v: 'settore5.mp4' }, { p: 'p-foto' },
     { v: 'settore6.mp4' }, { p: 'p-qr' }   // il QR per le recensioni resta sempre l'ultima pausa
   ];
-  var PAUSA = 30000;
+  var PAUSA = 60000;
   var palco = document.getElementById('palco');
   var lettori = [document.getElementById('v1'), document.getElementById('v2')];
   var attivo = 0, i = 0, avviato = Date.now();
@@ -391,7 +393,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   }
   function spegniPause() {
     Array.prototype.forEach.call(document.querySelectorAll('.pausa'), function (p) { p.classList.remove('on'); });
-    Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { try { v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} });
+    Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { setTimeout(function () { try { if (v.parentNode.classList.contains('on')) { return; } v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} }, 1700); });
   }
 
   // un solo lettore per i settori: la Fire Stick regge male piu' video aperti insieme
@@ -401,12 +403,14 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     if (i === 0 && Date.now() - avviato > 6 * 3600 * 1000) { location.reload(); return; } // ogni 6 ore ricarica (prende gli aggiornamenti)
     if (x.v) {
       var l = lettore, partito = false, chiuso = false, ultimo = -1, fermo = 0, attesa = 0, cane;
-      var vai = function () { if (chiuso) { return; } chiuso = true; clearInterval(cane); l.onended = l.onerror = l.onplaying = null; avanti(); };
+      var vai = function () { if (chiuso) { return; } chiuso = true; clearInterval(cane); l.onended = l.onerror = l.onplaying = l.ontimeupdate = null; avanti(); };
       precarica(l, x.v);
       try { l.currentTime = 0; } catch (e) {}
       // il video si mostra solo quando sta davvero andando: fino ad allora resta la pausa, mai lo schermo nero
-      l.onplaying = function () { if (partito) { return; } partito = true; l.classList.add('on'); setTimeout(spegniPause, 300); };
+      l.onplaying = function () { if (partito) { return; } partito = true; l.classList.remove('esce'); l.classList.add('on'); setTimeout(spegniPause, 100); };
       l.onended = vai;
+      // l'intro non finisce al nero da sola: negli ultimi 1,5 s sfuma piano
+      if (x.v === 'intro.mp4') { l.ontimeupdate = function () { if (l.duration && l.duration - l.currentTime < 1.5) { l.classList.add('esce'); } }; }
       l.onerror = function () { setTimeout(vai, 500); };
       var pr = l.play();
       if (pr && pr.catch) { pr.catch(function (e) { if (e && e.name === 'NotAllowedError') { document.getElementById('avvio').classList.add('on'); } }); }
@@ -423,14 +427,22 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       var sv = p.querySelector('video.sfondo');
       if (sv) { sv.classList.remove('va'); sv.onplaying = function () { sv.classList.add('va'); }; try { if (!sv.getAttribute('src') && sv.getAttribute('data-src')) { sv.setAttribute('src', sv.getAttribute('data-src')); sv.load(); } var pp = sv.play(); if (pp && pp.catch) { pp.catch(function () {}); } } catch (e) {} }
       var sl = p.querySelector('.js-slide');
-      if (sl) { var fo = sl.querySelectorAll('.sl'), k = 0; Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === 0); });
-        var t = setInterval(function () { k++; if (k >= fo.length) { clearInterval(t); return; } Array.prototype.forEach.call(fo, function (f, j) { f.classList.toggle('vis', j === k); }); }, dur / fo.length); }
+      if (sl) {
+        var fo = sl.querySelectorAll('.sl'), k = 0;
+        var mostra = function (j) { Array.prototype.forEach.call(fo, function (f, q) { f.classList.toggle('vis', q === j); }); };
+        mostra(0);
+        var prossima = function () {
+          var d = parseInt(fo[k].getAttribute('data-d'), 10) || 6000;
+          setTimeout(function () { if (!p.classList.contains('on')) { return; } k++; if (k >= fo.length) { return; } mostra(k); prossima(); }, d);
+        };
+        prossima();
+      }
       // il video del settore sparisce dietro la pausa; il prossimo si precarica solo se la pausa non ha un suo video
       var prossimo = prossimoVideo(i);
       setTimeout(function () {
-        lettore.classList.remove('on'); try { lettore.pause(); } catch (e) {}
+        lettore.classList.remove('on', 'esce'); try { lettore.pause(); } catch (e) {}
         if (!sv) { precarica(lettore, prossimo); }
-      }, 1200);
+      }, 1700);
       setTimeout(avanti, dur);
     }
   }
