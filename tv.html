@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="build" content="2026-12-03-1640">
+<meta name="build" content="2026-12-03-1700">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07080a">
 <style>
@@ -401,10 +401,27 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { setTimeout(function () { try { if (v.parentNode.classList.contains('on')) { return; } v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} }, 1700); });
   }
 
+  var BUILD = '2026-12-03-1700';
+  // registro diagnostico: scrive sul server cosa sta facendo la pagina (serve a capire perche' la Fire Stick esce dal browser)
+  function registra(m, beacon) {
+    try {
+      var u = 'log.php?k=autocar&m=' + encodeURIComponent(String(m).slice(0, 120)) + '&_=' + Date.now();
+      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(u); return; }
+      var x = new XMLHttpRequest(); x.open('GET', u); x.timeout = 5000; x.send();
+    } catch (e) {}
+  }
+  registra('avvio pagina ' + BUILD);
+  document.addEventListener('visibilitychange', function () { registra('visibilita ' + document.visibilityState, true); });
+  window.addEventListener('pagehide', function () { registra('pagehide', true); });
+  document.addEventListener('fullscreenchange', function () { registra('schermo intero ' + (document.fullscreenElement ? 'si' : 'no'), true); });
+  window.addEventListener('error', function (e) { registra('errore js ' + (e && e.message)); });
+  setInterval(function () { registra('vivo'); }, 5 * 60 * 1000);
+
   // un solo lettore per i settori: la Fire Stick regge male piu' video aperti insieme
   var lettore = lettori[0];
   function passo() {
     var x = SCALETTA[i];
+    registra('passo ' + i + ' ' + (x.v || x.p));
     if (i === 0 && Date.now() - avviato > 6 * 3600 * 1000) { location.reload(); return; } // ogni 6 ore ricarica (prende gli aggiornamenti)
     if (x.v) {
       var l = lettore, partito = false, chiuso = false, ultimo = -1, fermo = 0, attesa = 0, cane;
@@ -421,7 +438,8 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
         if (x.v === 'intro.mp4' && l.duration - l.currentTime < 1.5) { l.classList.add('esce'); }
         if (l.duration - l.currentTime < 0.4) { vai(); }
       };
-      l.onerror = function () { setTimeout(vai, 500); };
+      l.onerror = function () { registra('errore video ' + x.v + ' codice ' + (l.error && l.error.code)); setTimeout(vai, 500); };
+      l.onstalled = function () { registra('video bloccato ' + x.v); };
       var pr = l.play();
       if (pr && pr.catch) { pr.catch(function (e) { if (e && e.name === 'NotAllowedError') { document.getElementById('avvio').classList.add('on'); } }); }
       // sicurezza: se non parte entro 12 s o resta fermo 8 s, passa al pezzo dopo
@@ -457,7 +475,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     }
   }
   // aggiornamento automatico: ogni 10 minuti controlla se online c'e' una versione nuova della pagina e, alla prossima pausa, si ricarica da sola
-  var BUILD = '2026-12-03-1640', daAggiornare = false;
+  var daAggiornare = false;
   function controllaAggiornamento() {
     try {
       var x = new XMLHttpRequest();
