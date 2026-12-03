@@ -10,6 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<meta name="build" content="2026-12-03-1530">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07080a">
 <style>
@@ -450,7 +451,25 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       setTimeout(avanti, dur);
     }
   }
-  function avanti() { i = (i + 1) % SCALETTA.length; passo(); }
+  // aggiornamento automatico: ogni 10 minuti controlla se online c'e' una versione nuova della pagina e, alla prossima pausa, si ricarica da sola
+  var BUILD = '2026-12-03-1530', daAggiornare = false;
+  function controllaAggiornamento() {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', 'tv.html?_=' + Date.now()); x.timeout = 15000;
+      x.onload = function () {
+        var m = /name="build" content="([^"]+)"/.exec(x.responseText || '');
+        if (m && m[1] !== BUILD) { daAggiornare = true; }
+      };
+      x.send();
+    } catch (e) {}
+  }
+  setInterval(controllaAggiornamento, 10 * 60 * 1000);
+  function avanti() {
+    i = (i + 1) % SCALETTA.length;
+    if (daAggiornare && SCALETTA[i].p) { location.reload(); return; }
+    passo();
+  }
 
   // tiene lo schermo acceso (Wake Lock) e lo richiede di nuovo se il sistema lo rilascia o se la pagina torna visibile
   var wl = null;
