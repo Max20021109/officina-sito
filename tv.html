@@ -193,7 +193,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       </div>
       <div class="stato js-stato"><i></i><span>&nbsp;</span></div>
     </div>
-    <div class="fonte js-fonte" hidden>Meteo: MET Norway</div>
+    <div class="fonte js-fonte" hidden>Meteo: Open-Meteo</div>
     <div class="barra"><b></b></div>
     <div class="firma">autocar-service.it</div>
   </section>
@@ -357,7 +357,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     return notte ? 'luna' : 'sole';
   }
 
-  // meteo a Saint-Marcel (MET Norway, letto tramite meteo.php sul nostro server)
+  // meteo a Saint-Marcel (Open-Meteo con ripiego MET Norway, letto tramite meteo.php sul nostro server)
   function descrMeteo(c) {
     c = String(c || '').replace(/_(day|night|polartwilight)$/, '');
     if (c.indexOf('thunder') >= 0) return 'temporale';
@@ -377,7 +377,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
         Array.prototype.forEach.call(document.querySelectorAll('.js-meteo-t'), function (el) { el.textContent = txt; });
         Array.prototype.forEach.call(document.querySelectorAll('.js-meteo-ico'), function (el) { el.innerHTML = ico; });
         Array.prototype.forEach.call(document.querySelectorAll('.meteo-info'), function (el) { el.classList.remove('vuoto'); });
-        Array.prototype.forEach.call(document.querySelectorAll('.js-fonte'), function (el) { el.hidden = false; });
+        Array.prototype.forEach.call(document.querySelectorAll('.js-fonte'), function (el) { el.textContent = 'Meteo: ' + (j.f || 'Open-Meteo'); el.hidden = false; });
       } catch (e) {}
     };
     x.send();
