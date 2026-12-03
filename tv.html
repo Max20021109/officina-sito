@@ -27,6 +27,10 @@ video.esce{opacity:0;transition:opacity 1.4s ease-in-out}
 .pausa{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease-in-out;pointer-events:none;
   background:radial-gradient(900px 700px at 15% 85%,rgba(227,52,42,.20),transparent 70%),radial-gradient(800px 600px at 95% 10%,rgba(227,52,42,.10),transparent 70%),var(--nero)}
 .pausa.on{opacity:1}
+.pausa{isolation:isolate}
+/* video di sottofondo appena visibile in ogni pausa: la Fire Stick vede sempre un video in riproduzione e non va in screensaver */
+.pausa>video.keep{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s;z-index:-1;pointer-events:none;background:transparent}
+.pausa>video.keep.va{opacity:.22}
 .logo{position:absolute;width:420px;height:auto}
 .eyebrow{display:flex;align-items:center;gap:22px;font-family:"JBM",ui-monospace,monospace;font-size:28px;letter-spacing:.24em;text-transform:uppercase;color:#ff5a50}
 .eyebrow::before{content:"";width:48px;height:4px;background:var(--rosso)}
@@ -200,6 +204,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   <!-- pausa: orari e contatti -->
   <section class="pausa" id="p-orari">
+    <video class="sfondo keep" muted loop playsinline preload="none" data-src="assets/video/hero-officina.mp4?v=2"></video>
     <div class="sx">
       <img class="logo" src="assets/img/logo.png" alt="Autocar Service">
       <div class="ora js-ora">--:--</div>
@@ -221,6 +226,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   <!-- pausa: QR recensioni / social -->
   <section class="pausa" id="p-qr">
+    <video class="sfondo keep" muted loop playsinline preload="none" data-src="assets/video/hero-officina.mp4?v=2"></video>
     <img class="marchio" src="assets/img/logo.png" alt="Autocar Service">
     <div class="orina"><span class="js-ora">--:--</span></div>
     <div class="qrsx">
@@ -237,6 +243,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   <!-- pausa: foto della nostra officina (3 scatti a tutto schermo, poi schede 7 s) -->
   <section class="pausa" id="p-foto">
+    <video class="sfondo keep" muted loop playsinline preload="none" data-src="assets/video/hero-officina.mp4?v=2"></video>
     <div class="js-slide">
       <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Ford Fiesta ST</h2><span class="tr"></span></div><div class="n"><b>01</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f01.webp" alt="" style="object-position:50% 50%"></div></div>
       <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Audi RS6</h2><span class="tr"></span></div><div class="n"><b>02</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f03.webp" alt="" style="object-position:50% 50%"></div></div>
