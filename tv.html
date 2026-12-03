@@ -445,8 +445,20 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   }
   function avanti() { i = (i + 1) % SCALETTA.length; passo(); }
 
+  // tiene lo schermo acceso (Wake Lock) e lo richiede di nuovo se il sistema lo rilascia o se la pagina torna visibile
+  var wl = null;
+  function tieniAcceso() {
+    try {
+      if (wl || !navigator.wakeLock || !navigator.wakeLock.request) { return; }
+      navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { wl = null; }); }).catch(function () {});
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { tieniAcceso(); } });
+  setInterval(tieniAcceso, 30000);
+
   function avvia() {
     document.getElementById('avvio').classList.remove('on');
+    tieniAcceso();
     var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (fs && !document.fullscreenElement) { try { var r = fs.call(el); if (r && r.then) { r.then(function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); } }).catch(function () {}); } } catch (e) {} }
     if (lettore.paused && lettore.src) { lettore.play().catch(function () {}); }
