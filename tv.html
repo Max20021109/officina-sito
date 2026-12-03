@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="build" content="2026-12-03-1530">
+<meta name="build" content="2026-12-03-1640">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07080a">
 <style>
@@ -180,8 +180,8 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 </head>
 <body>
 <div id="palco">
-  <video id="v1" muted playsinline preload="auto"></video>
-  <video id="v2" muted playsinline preload="auto"></video>
+  <video id="v1" muted playsinline preload="auto" webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+  <video id="v2" muted playsinline preload="auto" webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
 
   <!-- pausa: ora (senza secondi) con video dell'officina in sottofondo -->
   <section class="pausa" id="p-ora">
@@ -414,8 +414,13 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       // il video si mostra solo quando sta davvero andando: fino ad allora resta la pausa, mai lo schermo nero
       l.onplaying = function () { if (partito) { return; } partito = true; l.classList.remove('esce'); l.classList.add('on'); setTimeout(spegniPause, 100); };
       l.onended = vai;
+      // il video non arriva mai alla fine vera: su Fire TV a fine riproduzione il lettore di sistema puo' chiudersi e riportare alla schermata iniziale. Si passa al pezzo dopo 0,4 s prima (i video finiscono gia' al nero)
       // l'intro non finisce al nero da sola: negli ultimi 1,5 s sfuma piano
-      if (x.v === 'intro.mp4') { l.ontimeupdate = function () { if (l.duration && l.duration - l.currentTime < 1.5) { l.classList.add('esce'); } }; }
+      l.ontimeupdate = function () {
+        if (!l.duration) { return; }
+        if (x.v === 'intro.mp4' && l.duration - l.currentTime < 1.5) { l.classList.add('esce'); }
+        if (l.duration - l.currentTime < 0.4) { vai(); }
+      };
       l.onerror = function () { setTimeout(vai, 500); };
       var pr = l.play();
       if (pr && pr.catch) { pr.catch(function (e) { if (e && e.name === 'NotAllowedError') { document.getElementById('avvio').classList.add('on'); } }); }
@@ -452,7 +457,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     }
   }
   // aggiornamento automatico: ogni 10 minuti controlla se online c'e' una versione nuova della pagina e, alla prossima pausa, si ricarica da sola
-  var BUILD = '2026-12-03-1530', daAggiornare = false;
+  var BUILD = '2026-12-03-1640', daAggiornare = false;
   function controllaAggiornamento() {
     try {
       var x = new XMLHttpRequest();
