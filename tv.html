@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="build" content="2026-12-03-2145">
+<meta name="build" content="2026-12-04-1700">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07080a">
 <style>
@@ -180,6 +180,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 </head>
 <body>
 <div id="palco">
+  <video id="sveglia" src="assets/tv/sveglia.mp4" loop playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;pointer-events:none"></video>
   <video id="v1" muted playsinline preload="auto" webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
   <video id="v2" muted playsinline preload="auto" webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
 
@@ -275,7 +276,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     { v: 'settore5.mp4' }, { p: 'p-foto', d: 60000 },
     { v: 'settore6.mp4' }, { p: 'p-qr' }   // il QR per le recensioni resta sempre l'ultima pausa
   ];
-  var PAUSA = 30000;   // prova: giro sotto i 10 minuti (con 60 s il giro durava ~11 min)
+  var PAUSA = 60000;
   var palco = document.getElementById('palco');
   var lettori = [document.getElementById('v1'), document.getElementById('v2')];
   var attivo = 0, i = 0, avviato = Date.now();
@@ -401,7 +402,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { setTimeout(function () { try { if (v.parentNode.classList.contains('on')) { return; } v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} }, 1700); });
   }
 
-  var BUILD = '2026-12-03-2145';
+  var BUILD = '2026-12-04-1700';
   // registro diagnostico: scrive sul server cosa sta facendo la pagina (serve a capire perche' la Fire Stick esce dal browser)
   function registra(m, beacon) {
     try {
@@ -474,6 +475,21 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
       setTimeout(avanti, dur);
     }
   }
+  // video nero con audio silenzioso, sempre in riproduzione e non muto: la Fire Stick non considera "visione" i video muti e dopo 10 minuti senza tasti torna alla sua schermata
+  var sveglia = document.getElementById('sveglia'), svegliaStato = '';
+  function svegliaVia() {
+    try {
+      sveglia.muted = false; sveglia.volume = 1;
+      var r = sveglia.play();
+      if (r && r.then) {
+        r.then(function () { if (svegliaStato !== 'ok') { svegliaStato = 'ok'; registra('sveglia in riproduzione con audio'); } })
+         .catch(function (e) { if (svegliaStato !== 'no') { svegliaStato = 'no'; registra('sveglia rifiutata ' + (e && e.name)); } sveglia.muted = true; sveglia.play().catch(function () {}); });
+      }
+    } catch (e) {}
+  }
+  svegliaVia();
+  setInterval(function () { if (sveglia.paused) { svegliaVia(); } }, 20000);
+
   // aggiornamento automatico: ogni 10 minuti controlla se online c'e' una versione nuova della pagina e, alla prossima pausa, si ricarica da sola
   var daAggiornare = false;
   function controllaAggiornamento() {
@@ -498,8 +514,9 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   var wl = null;
   function tieniAcceso() {
     try {
-      if (wl || !navigator.wakeLock || !navigator.wakeLock.request) { return; }
-      navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { wl = null; }); }).catch(function () {});
+      if (!navigator.wakeLock || !navigator.wakeLock.request) { if (!tieniAcceso.detto) { tieniAcceso.detto = 1; registra('wakelock assente'); } return; }
+      if (wl) { return; }
+      navigator.wakeLock.request('screen').then(function (l) { wl = l; registra('wakelock ok'); l.addEventListener('release', function () { wl = null; registra('wakelock rilasciato'); }); }).catch(function (e) { registra('wakelock no ' + (e && e.name)); });
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { tieniAcceso(); } });
@@ -507,6 +524,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   function avvia() {
     document.getElementById('avvio').classList.remove('on');
+    svegliaVia();
     tieniAcceso();
     var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (fs && !document.fullscreenElement) { try { var r = fs.call(el); if (r && r.then) { r.then(function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); } }).catch(function () {}); } } catch (e) {} }
