@@ -10,7 +10,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="build" content="2026-12-04-1700">
+<meta name="build" content="2026-12-04-2000">
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#07080a">
 <style>
@@ -244,19 +244,6 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   </section>
 
   <!-- pausa: foto della nostra officina (3 scatti a tutto schermo, poi schede 7 s) -->
-  <section class="pausa" id="p-foto">
-    <video class="sfondo keep" muted loop playsinline preload="none" data-src="assets/video/hero-officina.mp4?v=2"></video>
-    <div class="js-slide">
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Ford Fiesta ST</h2><span class="tr"></span></div><div class="n"><b>01</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f01.webp" alt="" style="object-position:50% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Audi RS6</h2><span class="tr"></span></div><div class="n"><b>02</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f03.webp" alt="" style="object-position:50% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Porsche Macan</h2><span class="tr"></span></div><div class="n"><b>03</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f04.webp" alt="" style="object-position:50% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Audi RS6<br>cerchi e freni</h2><span class="tr"></span></div><div class="n"><b>04</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f05.webp" alt="" style="object-position:50% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Renault Clio</h2><span class="tr"></span></div><div class="n"><b>05</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f10.webp" alt="" style="object-position:30% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Porsche 911</h2><span class="tr"></span></div><div class="n"><b>06</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f11.webp" alt="" style="object-position:30% 50%"></div></div>
-      <div class="sl scheda" data-d="8500"><img class="lg" src="assets/img/logo.png" alt=""><div class="sx2"><div class="e">Dalla nostra officina</div><h2>Alfa Romeo Stelvio</h2><span class="tr"></span></div><div class="n"><b>07</b> / 07</div><div class="ft"><img class="zoom" src="assets/tv/foto/f20.webp" alt="" style="object-position:55% 50%"></div></div>
-    </div>
-    <div class="barra"><b></b></div>
-  </section>
 
   <div id="avvio"><div>Premi <b>OK</b> per avviare</div><small>Autocar Service &middot; vetrina TV</small></div>
 </div>
@@ -273,7 +260,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     { v: 'settore2.mp4' }, { p: 'p-orari' },
     { v: 'settore3.mp4' }, { p: 'p-ora' },
     { v: 'settore4.mp4' }, { p: 'p-orari' },
-    { v: 'settore5.mp4' }, { p: 'p-foto', d: 60000 },
+    { v: 'settore5.mp4' }, { p: 'p-ora' },
     { v: 'settore6.mp4' }, { p: 'p-qr' }   // il QR per le recensioni resta sempre l'ultima pausa
   ];
   var PAUSA = 60000;
@@ -402,7 +389,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     Array.prototype.forEach.call(document.querySelectorAll('video.sfondo'), function (v) { setTimeout(function () { try { if (v.parentNode.classList.contains('on')) { return; } v.classList.remove('va'); v.pause(); if (v.getAttribute('src')) { v.setAttribute('data-src', v.getAttribute('src')); v.removeAttribute('src'); v.load(); } } catch (e) {} }, 1700); });
   }
 
-  var BUILD = '2026-12-04-1700';
+  var BUILD = '2026-12-04-2000';
   // registro diagnostico: scrive sul server cosa sta facendo la pagina (serve a capire perche' la Fire Stick esce dal browser)
   function registra(m, beacon) {
     try {
@@ -423,7 +410,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   function passo() {
     var x = SCALETTA[i];
     registra('passo ' + i + ' ' + (x.v || x.p));
-    if (i === 0 && Date.now() - avviato > 6 * 3600 * 1000) { location.reload(); return; } // ogni 6 ore ricarica (prende gli aggiornamenti)
+    // niente piu' ricarica ogni 6 ore: dopo un ricaricamento il video "sveglia" ripartirebbe muto e la Fire Stick uscirebbe dopo 10 minuti (gli aggiornamenti arrivano con il controllo del meta build)
     if (x.v) {
       var l = lettore, partito = false, chiuso = false, ultimo = -1, fermo = 0, attesa = 0, cane;
       var vai = function () { if (chiuso) { return; } chiuso = true; clearInterval(cane); l.onended = l.onerror = l.onplaying = l.ontimeupdate = null; avanti(); };
@@ -477,13 +464,13 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
   }
   // video nero con audio silenzioso, sempre in riproduzione e non muto: la Fire Stick non considera "visione" i video muti e dopo 10 minuti senza tasti torna alla sua schermata
   var sveglia = document.getElementById('sveglia'), svegliaStato = '';
-  function svegliaVia() {
+  function svegliaVia(daTasto) {
     try {
       sveglia.muted = false; sveglia.volume = 1;
       var r = sveglia.play();
       if (r && r.then) {
         r.then(function () { if (svegliaStato !== 'ok') { svegliaStato = 'ok'; registra('sveglia in riproduzione con audio'); } })
-         .catch(function (e) { if (svegliaStato !== 'no') { svegliaStato = 'no'; registra('sveglia rifiutata ' + (e && e.name)); } sveglia.muted = true; sveglia.play().catch(function () {}); });
+         .catch(function (e) { if (svegliaStato !== 'no') { svegliaStato = 'no'; registra('sveglia rifiutata ' + (e && e.name)); } if (!daTasto) { document.getElementById('avvio').classList.add('on'); } sveglia.muted = true; sveglia.play().catch(function () {}); });
       }
     } catch (e) {}
   }
@@ -516,7 +503,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
     try {
       if (!navigator.wakeLock || !navigator.wakeLock.request) { if (!tieniAcceso.detto) { tieniAcceso.detto = 1; registra('wakelock assente'); } return; }
       if (wl) { return; }
-      navigator.wakeLock.request('screen').then(function (l) { wl = l; registra('wakelock ok'); l.addEventListener('release', function () { wl = null; registra('wakelock rilasciato'); }); }).catch(function (e) { registra('wakelock no ' + (e && e.name)); });
+      navigator.wakeLock.request('screen').then(function (l) { wl = l; registra('wakelock ok'); l.addEventListener('release', function () { wl = null; registra('wakelock rilasciato'); }); }).catch(function (e) { if (!tieniAcceso.rifiutato) { tieniAcceso.rifiutato = 1; registra('wakelock no ' + (e && e.name)); } });
     } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { tieniAcceso(); } });
@@ -524,7 +511,7 @@ body.verticale::before{content:"";position:fixed;inset:0;background:radial-gradi
 
   function avvia() {
     document.getElementById('avvio').classList.remove('on');
-    svegliaVia();
+    svegliaVia(true);
     tieniAcceso();
     var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (fs && !document.fullscreenElement) { try { var r = fs.call(el); if (r && r.then) { r.then(function () { if (screen.orientation && screen.orientation.lock) { screen.orientation.lock('landscape').catch(function () {}); } }).catch(function () {}); } } catch (e) {} }
